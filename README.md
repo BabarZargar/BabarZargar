@@ -2,7 +2,7 @@
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=0,2,2,5,30&height=200&section=header&text=Babar%20Haneef%20Zargar&fontSize=50&fontColor=fff&animation=fadeIn&fontAlignY=38&desc=B.Tech%20IT%20@%20NIT%20Srinagar%20|%20Research%20Assistant%20@%20Gaash%20Lab%20|%20Aspiring%20ML%20Engineer&descAlignY=55&descAlign=50" />
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=FFFFFF&center=true&vCenter=true&width=650&lines=Teaching+machines+to+understand+Kashmiri+%F0%9F%8E%99%EF%B8%8F;Research+Assistant+%40+Gaash+Lab;3rd+Place+%E2%80%94+KATHE+2026+%F0%9F%A5%89;Bears.+Beets.+Low-Resource+Languages." />
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=FFFFFF&center=true&vCenter=true&width=650&lines=Teaching+machines+to+understand+Kashmiri+%F0%9F%8E%99%EF%B8%8F;Research+Assistant+%40+Gaash+Lab;Bears.+Beets.+Low-Resource+Languages." />
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/babarzargar95)
 [![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/BabarZargar)
@@ -75,7 +75,7 @@ class BabarHaneef:
 | Supervised ML | ██████████ Completed | **MEDIUM-HIGH** |
 | NLP / Machine Translation | ███████░░░ Battle-tested (KATHE) | **HIGH** |
 | Speech Recognition (ASR) | █████░░░░░ Active research | **ESCALATING** |
-| Advanced Learning Algorithms | ████░░░░░░ In progress | **AWAKENING** |
+| Advanced Learning Algorithms | ██████████ Completed | **MEDIUM-HIGH** |
 | Web Dev (JS / React / Django) | ███░░░░░░░ Learning | **BEET FARM TRAINEE** |
 | Unsupervised ML | ░░░░░░░░░░ Future | **DO NOT ENGAGE YET** |
 
