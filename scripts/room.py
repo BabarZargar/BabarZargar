@@ -27,14 +27,21 @@ LAT, LON = 34.08, 74.80
 IST = timezone(timedelta(hours=5, minutes=30))
 COMMITS = 8
 
-W, H = 1200, 600
+W, H = 1200, 680
 TILES = {  # name: (x, y, width, height)
-    "room-top": (0, 0, 1200, 392),
-    "room-left": (0, 392, 300, 84),
-    "room-nameplate": (300, 392, 360, 84),
-    "room-right": (660, 392, 540, 84),
-    "room-bottom": (0, 476, 1200, 124),
+    "room-top": (0, 0, 1200, 460),
+    "room-left": (0, 460, 576, 84),
+    "room-nameplate": (576, 460, 360, 84),
+    "room-right": (936, 460, 264, 84),
+    "room-bottom": (0, 544, 1200, 136),
 }
+# Books on the wardrobe, two stacks of five, top to bottom: (title, cover, lettering)
+BOOKS = (
+    (("Python", "#2f6a9f", "#ffe07a"), ("C", "#e9e3d0", "#24405e"), ("Java", "#b5432a", "#fff3e0"),
+     ("JavaScript", "#e8c63a", "#26221a"), ("React", "#1d2c38", "#7fdcf5")),
+    (("NumPy", "#3e7f86", "#f2fbfa"), ("Pandas", "#35285e", "#ffd1e3"), ("Matplotlib", "#e8e6dc", "#1f5470"),
+     ("TensorFlow", "#cf6a1f", "#fff6e8"), ("Hugging Face", "#f0c64a", "#3a2a12")),
+)
 SANS = "-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"
 MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace"
 
@@ -156,13 +163,13 @@ def window(w, now):
     o.append(f'<path d="M0 160Q90 144 180 158T350 152T505 158V180H0Z" fill="{near}"/>')
 
     # poplars and houseboats on the far shore
-    for x, h in ((22, 40), (34, 48), (47, 42), (60, 36), (402, 34), (414, 42), (427, 37)):
+    for x, h in ((22, 40), (34, 48), (47, 42), (60, 36), (376, 38), (386, 46), (396, 40)):
         if leafless:
             o.append(f'<path d="M{x} 172V{172 - h}M{x} {172 - h * .3:.0f}l-4 -9M{x} {172 - h * .45:.0f}l4 -10M{x} {172 - h * .6:.0f}l-3 -8" stroke="{tree}" stroke-width="1.5" fill="none"/>')
         else:
             o.append(f'<ellipse cx="{x}" cy="{172 - h / 2:.0f}" rx="5" ry="{h / 2 + 2:.0f}" fill="{tree}"/>')
     lit = "#ffd27a" if ph != "day" else "#3b2a20"
-    for x in (118, 188):
+    for x in (246, 314):
         o.append(f'<path d="M{x} 172h58l-4 6h-50z" fill="#5a3b28"/><rect x="{x + 5}" y="160" width="46" height="12" fill="#8a5f3f"/><path d="M{x + 1} 160l6 -6h42l6 6z" fill="{snow if winter and ph != "night" else "#4b3225"}"/>'
                  + "".join(f'<rect x="{x + 10 + k * 10}" y="163" width="5" height="6" fill="{lit}"/>' for k in range(4)))
 
@@ -203,14 +210,14 @@ def window(w, now):
 # ---------------------------------------------------------------- monitor
 
 def monitor(commits):
-    """Screen contents, 356 x 199 at the origin. Holds on each commit, then scrolls on."""
+    """Screen contents, 336 x 192 at the origin. Holds on each commit, then scrolls on."""
     rows, y, stops = [], 0, []
     for c in commits:
         stops.append(y)
         d = datetime.fromisoformat(c["date"].replace("Z", "+00:00")).astimezone(IST)
         rows.append(f'<text x="16" y="{y + 19}" fill="#f2b84b" font-weight="700">{escape(textwrap.shorten(c["repo"], 22, placeholder="…") if " " in c["repo"] else c["repo"][:22])}</text>'
-                    f'<text x="340" y="{y + 19}" fill="#7d93a8" text-anchor="end">{d.day} {d:%b}</text>')
-        lines = textwrap.wrap(c["message"], 31, max_lines=3, placeholder="…") or ["(no message)"]
+                    f'<text x="320" y="{y + 19}" fill="#7d93a8" text-anchor="end">{d.day} {d:%b}</text>')
+        lines = textwrap.wrap(c["message"], 29, max_lines=3, placeholder="…") or ["(no message)"]
         for i, line in enumerate(lines):
             rows.append(f'<text x="16" y="{y + 42 + i * 21}" fill="#d9e6ee">{escape(line)}</text>')
         y += 42 + len(lines) * 21 + 6
@@ -225,41 +232,66 @@ def monitor(commits):
             frames.append(f"100%{{transform:translateY(-{nxt}px)}}")
     css = f"@keyframes feed{{{''.join(frames)}}}.feed{{animation:feed {dur:.1f}s cubic-bezier(.6,0,.2,1) infinite}}"
     body = "".join(rows)
-    svg = ('<rect width="356" height="199" fill="#0e1b26"/>'
+    svg = ('<rect width="336" height="192" fill="#0e1b26"/>'
            f'<g clip-path="url(#feedclip)"><g font-family="{MONO}" font-size="17" transform="translate(0 32)"><g class="feed">{body}<g transform="translate(0 {total})">{body}</g></g></g></g>'
-           '<rect y="172" width="356" height="27" fill="url(#fade)"/>'
-           '<rect width="356" height="30" fill="#1b2f3f"/>'
+           '<rect y="166" width="336" height="26" fill="url(#fade)"/>'
+           '<rect width="336" height="30" fill="#1b2f3f"/>'
            f'<text x="16" y="20.5" font-family="{SANS}" font-size="15" font-weight="600" fill="#c6d6e1">Babar’s latest commits</text>'
-           '<circle class="tw" cx="337" cy="15" r="4.5" fill="#5fcf80"/>')
+           '<circle class="tw" cx="317" cy="15" r="4.5" fill="#5fcf80"/>')
     return svg, css
 
 
 # ---------------------------------------------------------------- room
 
-def khatamband():
-    """Kashmiri khatamband ceiling: a star-and-diamond lattice, seen in perspective."""
+def books():
+    """Two stacks on top of the wardrobe. Edit BOOKS at the top of this file."""
+    o = []
+    for s, stack in enumerate(BOOKS):
+        for i, (title, cover, ink) in enumerate(reversed(stack)):
+            x, y = 812 + s * 114 + (0, 3, -2, 2, 0)[(i + s) % 5], 176 - i * 20
+            o.append(f'<rect x="{x}" y="{y}" width="108" height="20" rx="2" fill="{cover}"/>'
+                     f'<path d="M{x + 3.5} {y}v20M{x + 104.5} {y}v20" stroke="{ink}" stroke-opacity=".45" stroke-width="1.5"/>'
+                     f'<path d="M{x} {y + 19.3}h108" stroke="#0006" stroke-width="1.4"/>'
+                     f'<text x="{x + 54}" y="{y + 15}" text-anchor="middle" font-family="{SANS}" font-size="14" font-weight="700" fill="{ink}">{escape(title)}</text>')
+    return "".join(o)
+
+
+def ivy():
+    """The big bushy plant in the corner."""
+    rnd = random.Random(11)
+    o = ['<path d="M196 470Q190 380 214 300T236 170M224 470Q250 380 244 290T262 190M206 470Q170 400 180 320T196 210" stroke="#3b4a26" stroke-width="4" fill="none"/>']
+    shades = {"#2d4423": [], "#3f5c2c": [], "#567639": [], "#75934c": []}
+    keys = list(shades)
+    for i in range(430):
+        a, r = rnd.uniform(0, 2 * math.pi), rnd.random() ** .55
+        y = 292 + math.sin(a) * r * 158
+        x = 224 + math.cos(a) * r * (80 + 12 * math.sin(y / 17)) + (y - 292) * -.07
+        t, s = rnd.uniform(0, 2 * math.pi), rnd.uniform(9, 14)
+        dx, dy, nx, ny = math.cos(t) * s, math.sin(t) * s, -math.sin(t) * s * 1.15, math.cos(t) * s * 1.15
+        k = min(3, int(i / 430 * 3.2 + rnd.random() * .8))
+        shades[keys[k]].append(f"M{x - dx:.0f} {y - dy:.0f}Q{x + nx:.0f} {y + ny:.0f} {x + dx:.0f} {y + dy:.0f}Q{x - nx:.0f} {y - ny:.0f} {x - dx:.0f} {y - dy:.0f}")
+    o += [f'<path d="{"".join(d)}" fill="{c}"/>' for c, d in shades.items()]
+    return "".join(o)
+
+
+def ceiling(lit):
+    """Drop ceiling: tiles and a fluorescent fitting, in perspective."""
     def p(u, v):  # u across, v from back wall (0) to viewer (1)
-        y = 58 * (1 - v)
-        left, right = 96 * (1 - v), W - 96 * (1 - v)
-        return f"{left + (right - left) * u:.1f} {y:.1f}"
-    cols, rows, d, stars = 14, 2, [], []
-    for r in range(rows):
-        for c in range(cols):
-            u, v, du, dv = (c + .5) / cols, (r + .5) / rows, .5 / cols, .5 / rows
-            d.append(f"M{p(u - du, v)}L{p(u, v - dv)}L{p(u + du, v)}L{p(u, v + dv)}Z")
-            star = [p(u + (du * (.62 if k % 2 == 0 else .3)) * math.cos(k * math.pi / 8),
-                      v + (dv * (.62 if k % 2 == 0 else .3)) * math.sin(k * math.pi / 8)) for k in range(16)]
-            stars.append("M" + "L".join(star) + "Z")
-    return (f'<path d="M0 0H{W}L{W - 96} 58H96Z" fill="#8a5733"/>'
-            f'<path d="{"".join(d)}" fill="#a26a3f" stroke="#5e381f" stroke-width="2"/>'
-            f'<path d="{"".join(stars)}" fill="#c58d55" stroke="#6d4325" stroke-width="1"/>')
+        edge = 140 * (1 - v)
+        return f"{edge + (W - 2 * edge) * u:.1f} {72 * (1 - v):.1f}"
+    grid = "".join(f"M{p(i / 8, 0)}L{p(i / 8, 1)}" for i in range(1, 8)) + "".join(f"M{p(0, v)}L{p(1, v)}" for v in (.3, .68))
+    tube = lambda v0, v1: f"M{p(.27, v0)}L{p(.73, v0)}L{p(.73, v1)}L{p(.27, v1)}Z"
+    glow = f'<ellipse cx="600" cy="44" rx="420" ry="60" fill="url(#glow)"/>' if lit else ""
+    return (f'<path d="M0 0H{W}L{W - 140} 72H140Z" fill="#d5d5c6"/><path d="{grid}" stroke="#a9aa9b" stroke-width="2"/>'
+            f'<path d="{tube(.16, .88)}" fill="#b9baae"/><path d="{tube(.22, .46)}{tube(.56, .82)}" fill="{"#fffef4" if lit else "#8f958f"}"/>{glow}')
 
 
 def chair(x, y):
-    return (f'<g transform="translate({x} {y})"><path d="M95 118V170" stroke="#17191b" stroke-width="13"/>'
-            '<rect width="190" height="128" rx="34" fill="url(#leather)"/>'
-            '<path d="M20 22Q95 6 170 22" stroke="#6a7074" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>'
-            '<path d="M14 88Q95 104 176 88" stroke="#0c0d0e" stroke-width="2" fill="none"/></g>')
+    """Black barrel-backed guest chair on a pedestal base, seen from behind."""
+    return (f'<g transform="translate({x} {y})"><path d="M92 92V120M92 112L24 132M92 112L160 132M92 112V136" stroke="#101112" stroke-width="9" stroke-linecap="round"/>'
+            '<path d="M14 4Q92 -12 170 4Q186 8 185 30L180 78Q177 98 156 101Q92 110 28 101Q7 98 4 78L-1 30Q-2 8 14 4Z" fill="url(#leather)"/>'
+            '<path d="M18 13Q92 -2 166 13" stroke="#7b8185" stroke-width="3" fill="none" stroke-linecap="round" opacity=".65"/>'
+            '<path d="M10 78Q92 92 174 78" stroke="#070808" stroke-width="2" fill="none"/></g>')
 
 
 def room(w, commits, now, tile):
@@ -272,120 +304,137 @@ def room(w, commits, now, tile):
     o = []
     a = o.append
 
+    def grad(name, *stops, across=False):
+        body = "".join(f'<stop offset="{k}" stop-color="{c}"/>' for k, c in stops)
+        return f'<linearGradient id="{name}"{"" if across else " x2=" + chr(34) + "0" + chr(34) + " y2=" + chr(34) + "1" + chr(34)}>{body}</linearGradient>'
+
+    def halo(name, c, op):
+        return f'<radialGradient id="{name}"><stop stop-color="{c}" stop-opacity="{op}"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient>'
+
     a('<defs>'
       f'<clipPath id="card"><rect width="{W}" height="{H}" rx="16"/></clipPath>'
-      '<clipPath id="pane"><rect width="505" height="236"/></clipPath><clipPath id="feedclip"><rect y="30" width="356" height="169"/></clipPath><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#0e1b26" stop-opacity="0"/><stop offset="1" stop-color="#0e1b26"/></linearGradient><filter id="blur" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="9"/></filter><clipPath id="scr"><rect width="356" height="199" rx="3"/></clipPath>'
-      '<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#a9b795"/><stop offset="1" stop-color="#c0cba9"/></linearGradient>'
-      '<linearGradient id="sideL"><stop stop-color="#76866a"/><stop offset="1" stop-color="#98a786"/></linearGradient>'
-      '<linearGradient id="sideR"><stop stop-color="#a3b190"/><stop offset="1" stop-color="#7b8b6e"/></linearGradient>'
-      '<linearGradient id="floor" x2="0" y2="1"><stop stop-color="#565c60"/><stop offset="1" stop-color="#34393d"/></linearGradient>'
-      '<linearGradient id="desk" x2="0" y2="1"><stop stop-color="#7a3f2a"/><stop offset="1" stop-color="#8f4d33"/></linearGradient>'
-      '<linearGradient id="front" x2="0" y2="1"><stop stop-color="#542819"/><stop offset="1" stop-color="#3a1b12"/></linearGradient>'
-      '<linearGradient id="leather" x2="0" y2="1"><stop stop-color="#45494c"/><stop offset=".35" stop-color="#25282a"/><stop offset="1" stop-color="#131516"/></linearGradient>'
-      '<linearGradient id="copper"><stop stop-color="#7c3d1c"/><stop offset=".3" stop-color="#e59a5c"/><stop offset=".5" stop-color="#c26f38"/><stop offset="1" stop-color="#6e3417"/></linearGradient>'
-      '<linearGradient id="brass" x2="0" y2="1"><stop stop-color="#f0d38a"/><stop offset="1" stop-color="#b78a3c"/></linearGradient>'
-      '<radialGradient id="glow"><stop stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
-      '<radialGradient id="lampglow"><stop stop-color="#ffc56b" stop-opacity=".75"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></radialGradient>'
-      '<radialGradient id="scrglow"><stop stop-color="#7fc0ea" stop-opacity=".45"/><stop offset="1" stop-color="#7fc0ea" stop-opacity="0"/></radialGradient>'
-      '<radialGradient id="ember"><stop stop-color="#ffd27a"/><stop offset=".5" stop-color="#ff7a2b"/><stop offset="1" stop-color="#c2310f"/></radialGradient>'
-      '<radialGradient id="vig" cx=".5" cy=".45" r=".75"><stop offset=".6" stop-opacity="0"/><stop offset="1" stop-opacity=".42"/></radialGradient>'
-      '</defs>')
+      '<clipPath id="pane"><rect width="400" height="280"/></clipPath><clipPath id="scr"><rect width="336" height="192" rx="3"/></clipPath>'
+      '<clipPath id="feedclip"><rect y="30" width="336" height="162"/></clipPath>'
+      '<linearGradient id="fade" x2="0" y2="1"><stop stop-color="#0e1b26" stop-opacity="0"/><stop offset="1" stop-color="#0e1b26"/></linearGradient>'
+      '<filter id="blur" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>'
+      + grad("wall", (0, "#b3c09b"), (1, "#c6d0ae")) + grad("sideL", (0, "#7f8f70"), (1, "#a5b28f"), across=True)
+      + grad("sideR", (0, "#b4c09c"), (1, "#8a9978"), across=True) + grad("floor", (0, "#666a6a"), (1, "#3e4243"))
+      + grad("desk", (0, "#5c2c22"), (1, "#74382a")) + grad("front", (0, "#4a211b"), (1, "#2f1512"))
+      + grad("leather", (0, "#4a4e50"), (.3, "#26292b"), (1, "#111213")) + grad("cherry", (0, "#a34f1f"), (.5, "#b95f2a"), (1, "#a04c1e"), across=True)
+      + grad("oak", (0, "#d59a45"), (1, "#b57a2f")) + grad("brass", (0, "#f0d38a"), (1, "#b78a3c")) + grad("steel", (0, "#8d9294"), (.5, "#d3d6d6"), (1, "#7d8284"), across=True)
+      + grad("shade", (0, "#e3dfd2"), (.45, "#fbf8ee"), (1, "#cfcabb"), across=True) + grad("shadelit", (0, "#f3c777"), (.5, "#fff0c4"), (1, "#eab965"), across=True)
+      + halo("glow", "#fff", .55) + halo("lamp", "#ffc56b", .8) + halo("scrglow", "#7fc0ea", .4)
+      + '<radialGradient id="vig" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-opacity="0"/><stop offset="1" stop-opacity=".5"/></radialGradient></defs>')
     a('<g clip-path="url(#card)">')
 
     # shell
-    a(f'<rect width="{W}" height="{H}" fill="url(#floor)"/>')
-    a('<rect x="96" y="58" width="1008" height="402" fill="url(#wall)"/>')
-    a('<path d="M0 0L96 58V460L0 540Z" fill="url(#sideL)"/><path d="M1200 0L1104 58V460L1200 540Z" fill="url(#sideR)"/>')
-    a(khatamband())
-    a('<path d="M96 58H1104" stroke="#4a2d1a" stroke-width="7"/><path d="M0 0L96 58M1200 0L1104 58" stroke="#4a2d1a" stroke-width="5"/>')
-    a('<path d="M180 62V460M764 62V460M1060 62V460" stroke="#3c4335" stroke-width="5"/>')
-    a('<path d="M96 455H1104M96 455L0 535M1104 455L1200 535" stroke="#59614f" stroke-width="10"/>')
-    if ph != "night":
-        a('<ellipse cx="465" cy="220" rx="420" ry="230" fill="url(#glow)"/>')
+    a(f'<rect width="{W}" height="{H}" fill="url(#floor)"/><rect x="140" y="72" width="920" height="434" fill="url(#wall)"/>')
+    a('<path d="M0 0L140 72V506L0 622Z" fill="url(#sideL)"/><path d="M1200 0L1060 72V506L1200 622Z" fill="url(#sideR)"/>')
+    a(ceiling(ph != "night"))
+    a('<path d="M140 74H1060" stroke="#20221d" stroke-width="6"/><path d="M0 0L140 73M1200 0L1060 73" stroke="#20221d" stroke-width="5"/>'
+      '<path d="M140 74V506M320 74V506M790 74V506M1060 74V506M62 34V570M1126 40V560" stroke="#23261f" stroke-width="4"/>'
+      '<path d="M140 502H1060M140 502L0 618M1060 502L1200 618" stroke="#8b8d80" stroke-width="9"/>')
+    if ph == "day":
+        a('<ellipse cx="570" cy="250" rx="420" ry="250" fill="url(#glow)"/>')
 
-    # window with raised blind
-    a('<rect x="207" y="80" width="529" height="264" fill="#f1eee2"/><rect x="213" y="86" width="517" height="250" fill="#8b8c7d"/>')
+    # side window with a closed blind, left wall
+    a('<path d="M14 118L58 130V414L14 440Z" fill="#1f211e"/>'
+      + "".join(f'<path d="M17 {124 + i * 15.6:.1f}L55 {135 + i * 13.9:.1f}v8L17 {134 + i * 15.6:.1f}Z" fill="{"#f3f1e6" if ph != "night" else "#9aa3a6"}"/>' for i in range(20))
+      + '<path d="M8 108L64 124V136L8 122Z" fill="#dcd6c6"/>')
+    # wall map, left wall
+    a('<path d="M78 196L126 204V374L78 396Z" fill="#e6ebe6" stroke="#7a8272" stroke-width="2"/><path d="M84 240Q96 226 104 246T120 250M84 290Q100 270 110 292T122 296M88 340Q98 322 120 330" stroke="#8fa9b5" stroke-width="2.5" fill="none"/>')
+
+    # main window
+    a('<rect x="360" y="98" width="420" height="304" fill="#1f211e"/><rect x="366" y="104" width="408" height="292" fill="#e9e7da"/>')
     if top:
-        a(f'<g transform="translate(219 90)"><g clip-path="url(#pane)">{window(w, now)}</g></g>')
-        a('<path d="M387 90V326M557 90V326" stroke="#f1eee2" stroke-width="7"/><path d="M389.500 90V326M559.500 90V326" stroke="#0003" stroke-width="2"/>')
-        a("".join(f'<rect x="215" y="{94 + i * 7}" width="513" height="5" fill="{"#fffdf4" if i % 2 else "#ebe7d8"}" stroke="#0002" stroke-width=".7"/>' for i in range(4)))
-        a('<path d="M248 122V214" stroke="#ebe7d8" stroke-width="2"/><circle cx="248" cy="217" r="4" fill="#ebe7d8"/>')
-    a('<rect x="198" y="74" width="547" height="16" rx="2" fill="#fbf8ec"/><rect x="198" y="88" width="547" height="3" fill="#0002"/>')
-    a('<rect x="194" y="336" width="555" height="13" rx="2" fill="#fbf8ec"/><rect x="200" y="349" width="543" height="5" fill="#0002"/>')
-    # certificate
-    a('<rect x="902" y="72" width="136" height="84" fill="#2c2119"/><rect x="909" y="79" width="122" height="70" fill="#f7f1df"/>'
-      '<rect x="914" y="84" width="112" height="60" fill="none" stroke="#b78a3c" stroke-width="1.5"/>'
-      f'<text x="970" y="107" text-anchor="middle" font-family="Georgia,serif" font-size="16" font-weight="700" fill="#33271c">KATHE 2026</text>'
-      f'<text x="970" y="127" text-anchor="middle" font-family="Georgia,serif" font-size="14.5" fill="#33271c">3rd place</text>')
+        a(f'<g transform="translate(370 110)"><g clip-path="url(#pane)"><g transform="translate(-71 0) scale(1.19)">{window(w, now)}</g></g></g>')
+        a('<path d="M370 284H770" stroke="#1f211e" stroke-width="5"/>')
+        a("".join(f'<path d="M368 {117 + i * 8}H772" stroke="{"#fffdf4" if i % 2 else "#ece9dc"}" stroke-width="6"/>' for i in range(4)))
+        # a few open slats, so it still reads as an office blind without hiding the weather
+        a("".join(f'<path d="M368 {156 + i * 15}H772" stroke="#fffdf4" stroke-width="1.6" stroke-opacity=".5"/>' for i in range(16)))
+        a('<path d="M418 112V394M722 112V394" stroke="#fffdf4" stroke-width="1.5" stroke-opacity=".7"/>')
+    a('<rect x="346" y="90" width="448" height="17" rx="2" fill="#efe9d9"/><rect x="346" y="105" width="448" height="3" fill="#0003"/><rect x="352" y="398" width="436" height="10" fill="#efe9d9"/>')
 
-    # plant
-    a('<g transform="translate(-28 0)"><path d="M108 452L116 392H176L184 452Z" fill="#a4553a"/><rect x="111" y="384" width="70" height="13" rx="2" fill="#b9674a"/>')
-    leaves = ((-62, 78, 0), (-38, 92, 1), (-16, 100, 2), (12, 104, 0), (34, 92, 1), (58, 76, 2), (-50, 52, 2), (46, 50, 0), (0, 66, 1))
-    for ang, ln, k in leaves:
-        sway = f' class="leaf" style="animation-delay:-{k * 1.7}s"' if top else ""
-        a(f'<g transform="translate(146 390) rotate({ang})"><g{sway}><path d="M0 0C-17 {-ln * .5:.0f} -15 {-ln * 1.1:.0f} 0 {-ln * 1.55:.0f}C15 {-ln * 1.1:.0f} 17 {-ln * .5:.0f} 0 0Z" fill="{("#3f6b3c", "#52814a", "#345a35")[k]}"/><path d="M0 0V{-ln * 1.4:.0f}" stroke="#ffffff30" stroke-width="1.5"/></g></g>')
+    # wardrobe and books
+    a('<path d="M798 200H1044V506H798Z" fill="#0003"/><rect x="804" y="196" width="234" height="310" fill="url(#cherry)"/>')
+    a('<path d="M818 210Q822 290 816 384M842 206Q836 300 844 386M872 206Q880 280 870 386M900 206Q896 320 902 386M944 206Q950 300 942 386M974 206Q968 290 976 386M1004 206Q1010 320 1002 386M1024 206V386" stroke="#7c3512" stroke-opacity=".3" stroke-width="2" fill="none"/>')
+    a('<path d="M921 204V392M804 392H1038M804 448H1038" stroke="#5d250c" stroke-width="3"/><path d="M804 196V506M1038 196V506" stroke="#7c3512" stroke-width="3"/>'
+      '<rect x="799" y="194" width="244" height="9" fill="#c8702f"/><rect x="799" y="203" width="244" height="3" fill="#0004"/><circle cx="932" cy="220" r="4" fill="#2a1a10"/><circle cx="932" cy="220" r="1.5" fill="#c9a25a"/>')
 
-    a('</g>')
+    # torchiere floor lamp
+    a('<path d="M1048 212V508" stroke="#151617" stroke-width="6"/><path d="M1010 196H1086Q1078 214 1048 216Q1018 214 1010 196Z" fill="#1b1c1e"/><path d="M1010 196H1086" stroke="#5a5d60" stroke-width="2"/>')
+
+    # pictures, right wall
+    a('<path d="M1076 190L1120 180V352L1076 340Z" fill="#8a4b22"/><path d="M1081 197L1115 189V342L1081 333Z" fill="#f2eee0"/>'
+      '<path d="M1086 212L1110 207V322L1086 317Z" fill="#8cc3d6"/><path d="M1086 262L1096 240L1103 254L1110 242V290H1086Z" fill="#44698a"/><path d="M1086 288H1110V322L1086 317Z" fill="#d9e2c5"/><path d="M1090 214V314M1096 212V318" stroke="#2f3427" stroke-width="2.5"/>')
+    a('<path d="M1136 206L1172 198V364L1136 354Z" fill="#1c1b1d"/><path d="M1141 213L1167 207V355L1141 348Z" fill="#4a3c78"/><path d="M1141 270Q1154 240 1167 262V310Q1152 290 1141 318Z" fill="#e2703a"/><path d="M1141 318Q1152 290 1167 310V355L1141 348Z" fill="#c23f5c"/>')
+
+    # oak drawers with a binder and papers
+    a('<path d="M1072 452L1096 444H1200V620H1096L1072 590Z" fill="#7d5220"/><path d="M1096 446H1200V622H1096Z" fill="url(#oak)"/><path d="M1066 444L1092 434H1200V448H1096Z" fill="#e0a953"/>'
+      '<path d="M1096 504H1200M1096 562H1200" stroke="#7d5220" stroke-width="3"/><path d="M1138 474h26M1138 532h26M1138 590h26" stroke="#6b4519" stroke-width="5" stroke-linecap="round"/>'
+      '<path d="M1096 436L1120 426H1196V438H1100Z" fill="#f4f2ea"/><path d="M1108 412H1190Q1196 418 1190 426H1108Z" fill="#26292c"/><path d="M1112 417H1186V422H1112Z" fill="#dcdad0"/>')
+
+    # plant, on a low oak cabinet
+    a('<rect x="146" y="462" width="160" height="50" fill="url(#oak)"/><rect x="142" y="456" width="168" height="8" fill="#e0a953"/>')
+    a(ivy())
 
     # desk
-    a('<ellipse cx="660" cy="590" rx="520" ry="22" fill="#0005"/>')
-    a('<path d="M232 424H1092L1126 468H198Z" fill="url(#desk)"/>'
-      '<path d="M300 434H980M260 452H900M700 444H1080" stroke="#fff" stroke-opacity=".07" stroke-width="2"/>')
-    a('<rect x="198" y="468" width="928" height="13" fill="#a35c3e"/><rect x="198" y="481" width="928" height="4" fill="#0005"/>')
-    a('<rect x="222" y="481" width="880" height="108" fill="url(#front)"/>')
-    a('<path d="M240 497H640V575H240ZM660 497H1084V575H660Z" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="3"/>')
+    a('<ellipse cx="590" cy="662" rx="460" ry="16" fill="#0005"/>')
+    a('<path d="M198 486H972L1008 532H164Z" fill="url(#desk)"/><path d="M260 498H900M230 516H820" stroke="#fff" stroke-opacity=".06" stroke-width="2"/>')
+    a('<rect x="200" y="544" width="14" height="116" fill="url(#steel)"/><rect x="958" y="544" width="14" height="116" fill="url(#steel)"/>')
+    a('<rect x="226" y="544" width="720" height="92" fill="url(#front)"/><rect x="164" y="532" width="844" height="13" fill="#8a4836"/><rect x="164" y="545" width="844" height="4" fill="#0006"/>')
 
     # monitor
-    a('<ellipse cx="850" cy="446" rx="96" ry="9" fill="#0005"/><path d="M826 380H874L880 438H820Z" fill="#26292c"/><rect x="772" y="434" width="156" height="9" rx="4" fill="#33373b"/>')
-    a('<rect x="660" y="167" width="380" height="225" rx="9" fill="#1c1e20"/><path d="M669 168.5H1031" stroke="#5a5f63" stroke-width="2"/>')
+    a('<ellipse cx="380" cy="511" rx="92" ry="8" fill="#0005"/><path d="M356 440H404L410 504H350Z" fill="#1b1d1f"/><rect x="306" y="500" width="148" height="9" rx="4" fill="#2b2e31"/>')
+    a('<rect x="200" y="232" width="360" height="216" rx="8" fill="#17191a"/><path d="M208 233.5H552" stroke="#565b5e" stroke-width="2"/>')
     if top:
-        a(f'<g transform="translate(672 179)"><g clip-path="url(#scr)">{screen}</g></g>')
+        a(f'<g transform="translate(212 244)"><g clip-path="url(#scr)">{screen}</g></g>')
 
-    # samovar
-    a('<ellipse cx="1078" cy="447" rx="34" ry="6" fill="#0005"/>')
-    if top:
-        for i in range(3):
-            a(f'<path class="steam" style="animation-delay:-{i * 1.4}s" d="M{1070 + i * 8} 322q-7 -9 0 -18t0 -18" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>')
-    a('<path d="M1106 372Q1132 372 1128 398T1106 418" fill="none" stroke="#8a4822" stroke-width="6"/>'
-      '<path d="M1057 392Q1041 390 1037 368L1029 366" fill="none" stroke="#b9683a" stroke-width="8" stroke-linecap="round"/>'
-      '<path d="M1060 446H1096L1090 430H1066Z" fill="url(#copper)"/><path d="M1056 356Q1044 396 1064 432H1092Q1112 396 1100 356Z" fill="url(#copper)"/>'
-      '<rect x="1054" y="349" width="48" height="8" rx="2" fill="#d98a50"/><path d="M1060 349Q1078 330 1096 349Z" fill="url(#copper)"/><rect x="1070" y="327" width="16" height="13" rx="2" fill="url(#copper)"/>'
-      '<path d="M1053 382Q1078 390 1103 382M1053 398Q1078 406 1103 398" stroke="#5f2c12" stroke-width="2" fill="none"/>'
-      '<path d="M1058 390l5 4 5 -4 5 5 5 -5 5 5 5 -5 5 4 5 -4" stroke="#f4c08a" stroke-width="1.5" fill="none"/>')
+    # desk clutter: pen cup, green ball, phone, paper tray
+    a('<path d="M224 470L218 448M232 470L234 444M240 470L248 450" stroke="#c9a13b" stroke-width="4" stroke-linecap="round"/><path d="M216 468H250L247 508H219Z" fill="#26292b"/>'
+      '<ellipse cx="560" cy="523" rx="16" ry="4" fill="#0005"/><circle cx="558" cy="508" r="15" fill="#5fae35"/><circle cx="553" cy="502" r="4.5" fill="#b5e38d" opacity=".8"/>'
+      '<path d="M796 476H926L936 490H790Z" fill="#26292b"/><path d="M800 464H922V476H800Z" fill="#f4f2ea"/><path d="M806 455L918 458V466H804Z" fill="#dedbd0"/><path d="M800 470H922" stroke="#bdbaae" stroke-width="1.5"/>'
+      '<path d="M932 500L940 476H976L988 506Q960 514 932 506Z" fill="#1d1f21"/><path d="M934 476Q958 462 984 476L982 484Q958 472 936 484Z" fill="#303437"/>'
+      + "".join(f'<circle cx="{950 + c * 9}" cy="{489 + r * 6}" r="1.8" fill="#c8ccce"/>' for r in range(3) for c in range(3)))
 
-    # kangri, lit only when it is cold outside
-    a('<ellipse cx="258" cy="455" rx="30" ry="5" fill="#0005"/>')
-    cold = w["temp"] < 12
-    a('<path d="M234 416Q236 396 258 396T282 416" fill="none" stroke="#8e6132" stroke-width="4"/>'
-      '<path d="M230 418Q228 446 244 455H272Q288 446 286 418Z" fill="#b98444"/>'
-      '<path d="M231 427H285M233 436H283M238 445H278M242 420V453M253 420V455M264 420V455M275 420V452" stroke="#7b5226" stroke-width="2"/>'
-      f'<ellipse cx="258" cy="417" rx="28" ry="7" fill="#6b3c22"/><ellipse cx="258" cy="417" rx="22" ry="5" fill="{"url(#ember)" if cold else "#4a4541"}"{" class=" + chr(34) + "ember" + chr(34) if cold else ""}/>')
+    # side table with the tower-block lamp
+    a('<path d="M32 578H46V680H32ZM150 578H164V680H150Z" fill="#b57a2f"/><path d="M22 560H174V580H22Z" fill="url(#oak)"/><path d="M22 560L36 546H162L174 560Z" fill="#e8b35c"/>')
+    lit = ph != "day"
+    a('<rect x="64" y="546" width="72" height="9" fill="#241a18"/><path d="M76 452H124L128 548H72Z" fill="#7e3227"/>'
+      + "".join(f'<rect x="{81 + c * 15}" y="{462 + r * 17}" width="9" height="11" fill="{"#ffcf70" if lit else "#3d1712"}"/>' for r in range(5) for c in range(3))
+      + f'<path d="M76 356H124L154 454H46Z" fill="url(#{"shadelit" if lit else "shade"})"/><path d="M46 454H154" stroke="#0003" stroke-width="2"/>')
 
-    # dim the room after dark, before the nameplate so the link stays bright
-    if ph != "day":
-        a(f'<path fill-rule="evenodd" d="M0 0H{W}V{H}H0ZM219 90H724V167H660V326H219ZM672 179H1028V378H672Z" fill="#0a1230" opacity="{.56 if ph == "night" else .2}"/>')
-        a(f'<ellipse cx="850" cy="420" rx="330" ry="150" fill="url(#scrglow)" opacity="{1 if ph == "night" else .4}"/>')
-        a(f'<ellipse cx="258" cy="420" rx="190" ry="120" fill="url(#lampglow)" opacity="{(.8 if ph == "night" else .4) if cold else 0}"/>')
+    # after dark: dim everything but the view and the screen, then switch the lamps on
+    if lit:
+        night = ph == "night"
+        a(f'<path fill-rule="evenodd" d="M0 0H{W}V{H}H0ZM370 110H770V390H560V232H370ZM212 244H548V436H212ZM76 356H124L154 454H46Z" fill="#0a1230" opacity="{.5 if night else .16}"/>')
+        k = 1 if night else .5
+        a(f'<ellipse cx="100" cy="440" rx="250" ry="210" fill="url(#lamp)" opacity="{.75 * k}"/><ellipse cx="1048" cy="150" rx="260" ry="130" fill="url(#lamp)" opacity="{.95 * k}"/>'
+          f'<path d="M1012 196Q1048 184 1084 196Z" fill="#fff0c4"/><ellipse cx="380" cy="505" rx="260" ry="80" fill="url(#scrglow)" opacity="{k}"/>')
+
+    # books go on after the lights, so their titles stay readable at night
+    a(f'<g opacity="{.8 if ph == "night" else 1}">{books()}</g>')
 
     # weather plate under the sill
     text = f"Srinagar {temp}, {label.lower()}"
-    pw = len(text) * 8.6 + 34
-    a(f'<rect x="222" y="358" width="{pw:.0f}" height="30" rx="3" fill="#232a26"/>'
-      f'<text x="{222 + pw / 2:.0f}" y="378.5" text-anchor="middle" font-family="{SANS}" font-size="16.5" font-weight="600" fill="#f4ecd2">{text}</text>')
+    pw = len(text) * 8 + 26
+    a(f'<rect x="570" y="415" width="{pw}" height="29" rx="3" fill="#1f2522"/>'
+      f'<text x="{570 + pw / 2:.0f}" y="435" text-anchor="middle" font-family="{SANS}" font-size="16" font-weight="600" fill="#f4ecd2">{text}</text>')
 
     # nameplate: this tile is the LinkedIn button
-    a('<path d="M316 462H646L652 468H310Z" fill="#0006"/><path d="M314 455H648L654 465H308Z" fill="#9a6a3b"/>'
-      '<rect x="316" y="398" width="330" height="58" rx="4" fill="#121415"/><rect x="319" y="401" width="324" height="52" rx="2.5" fill="none" stroke="url(#brass)" stroke-width="1.8"/>'
+    a('<g transform="translate(296 68)"><path d="M316 462H602L608 468H310Z" fill="#0006"/><path d="M314 455H604L610 465H308Z" fill="#9a6a3b"/>'
+      '<rect x="316" y="398" width="286" height="58" rx="4" fill="#121415"/><rect x="319" y="401" width="280" height="52" rx="2.5" fill="none" stroke="url(#brass)" stroke-width="1.8"/>'
       '<rect x="327" y="408" width="38" height="38" rx="5" fill="#0a66c2"/>'
       f'<text x="346" y="436" text-anchor="middle" font-family="{SANS}" font-size="26" font-weight="700" fill="#fff">in</text>'
-      f'<text x="377" y="424" font-family="{SANS}" font-size="22" font-weight="700" fill="#f6dfa4" textLength="222" lengthAdjust="spacingAndGlyphs">Babar Haneef Zargar</text>'
-      f'<text x="377" y="444" font-family="{SANS}" font-size="16" font-weight="500" fill="#fff" textLength="150" lengthAdjust="spacingAndGlyphs">Connect on LinkedIn</text>'
-      '<path d="M614 418l9 9 -9 9" fill="none" stroke="#f6dfa4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>')
+      f'<text x="377" y="427" font-family="{SANS}" font-size="27" font-weight="700" fill="#f6dfa4" textLength="172" lengthAdjust="spacingAndGlyphs">Babar Zargar</text>'
+      f'<text x="377" y="446" font-family="{SANS}" font-size="16" font-weight="500" fill="#fff" textLength="150" lengthAdjust="spacingAndGlyphs">Connect on LinkedIn</text>'
+      '<path d="M572 418l9 9 -9 9" fill="none" stroke="#f6dfa4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>')
     if tile == "room-nameplate":
-        a('<clipPath id="plate"><rect x="316" y="398" width="330" height="58" rx="4"/></clipPath>'
+        a('<clipPath id="plate"><rect x="316" y="398" width="286" height="58" rx="4"/></clipPath>'
           '<g clip-path="url(#plate)"><path class="glint" d="M270 398h26l-24 58h-26z" fill="#fff" opacity=".32"/></g>')
+    a('</g>')
 
-    a(chair(66, 474) + chair(906, 492))
+    a(chair(232, 562) + chair(446, 556))
     a(f'<rect width="{W}" height="{H}" fill="url(#vig)"/></g>')
 
     css = feed_css + (
@@ -393,16 +442,13 @@ def room(w, commits, now, tile):
         ".sun{animation:sun 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes sun{50%{transform:scale(1.25)}}"
         ".cloud{animation:cloud 40s ease-in-out infinite alternate}@keyframes cloud{from{transform:translateX(-45px)}to{transform:translateX(60px)}}"
         ".rip{animation:rip 6s ease-in-out infinite}@keyframes rip{50%{transform:translateX(26px);opacity:.3}}"
-        ".boat{animation:boat 70s linear -16s infinite}@keyframes boat{from{transform:translate(-60px,206px)}to{transform:translate(570px,206px)}}"
+        ".boat{animation:boat 48s linear -12s infinite}@keyframes boat{from{transform:translate(170px,206px)}to{transform:translate(460px,206px)}}"
         ".bob{animation:bob 3.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(2px) rotate(-1deg)}}"
         ".rain{animation:rain .8s linear infinite}@keyframes rain{to{transform:translate(-70px,275px)}}"
         ".snow{animation:snow 7s linear infinite}@keyframes snow{33%{transform:translate(12px,82px)}66%{transform:translate(-6px,164px)}to{transform:translate(10px,250px)}}"
         ".flash{opacity:0;animation:flash 9s infinite}@keyframes flash{0%,92%,95%,100%{opacity:0}93%{opacity:.5}96%{opacity:.25}}"
-        ".leaf{animation:leaf 7s ease-in-out infinite}@keyframes leaf{50%{transform:rotate(2.2deg)}}"
-        ".steam{opacity:0;animation:steam 4.2s ease-out infinite}@keyframes steam{30%{opacity:.5}to{opacity:0;transform:translateY(-34px)}}"
-        ".ember{animation:ember 3s ease-in-out infinite}@keyframes ember{50%{opacity:.7}}"
         ".glint{animation:glint 7s ease-in-out infinite}@keyframes glint{0%,70%{transform:none}100%{transform:translateX(420px)}}"
-        "@media(prefers-reduced-motion:reduce){*{animation:none!important}.boat{transform:translate(300px,206px)}.steam{opacity:.35}}")
+        "@media(prefers-reduced-motion:reduce){*{animation:none!important}.boat{transform:translate(330px,206px)}}")
     x, y, tw, th = TILES[tile]
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{tw}" height="{th}" viewBox="{x} {y} {tw} {th}" preserveAspectRatio="none">'
             f'<style>{css}</style>{"".join(o)}</svg>')

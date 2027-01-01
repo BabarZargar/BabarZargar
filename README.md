@@ -1,11 +1,11 @@
 <div align="center">
 
 <!-- Keep the room on one line: a space or line break shows up as a gap between tiles. -->
-<p align="center"><img src="https://raw.githubusercontent.com/BabarZargar/BabarZargar/output/room-top.svg" width="100%" align="top" alt="Babar's office: live Srinagar weather in the window, latest commits on the monitor"><img src="https://raw.githubusercontent.com/BabarZargar/BabarZargar/output/room-left.svg" width="25%" align="top" alt=""><a href="https://linkedin.com/in/babarzargar95"><img src="https://raw.githubusercontent.com/BabarZargar/BabarZargar/output/room-nameplate.svg" width="30%" align="top" alt="Babar Haneef Zargar, connect on LinkedIn"></a><img src="https://raw.githubusercontent.com/BabarZargar/BabarZargar/output/room-right.svg" width="45%" align="top" alt=""><img src="https://raw.githubusercontent.com/BabarZargar/BabarZargar/output/room-bottom.svg" width="100%" align="top" alt=""></p>
+<p align="center"><img src="https://raw.githubusercontent.com/BabarZargar/BabarZargar/output/room-top.svg" width="100%" align="top" alt="Babar's office: live Srinagar weather in the window, latest commits on the monitor"><img src="https://raw.githubusercontent.com/BabarZargar/BabarZargar/output/room-left.svg" width="48%" align="top" alt=""><a href="https://www.linkedin.com/in/babar-zargar"><img src="https://raw.githubusercontent.com/BabarZargar/BabarZargar/output/room-nameplate.svg" width="30%" align="top" alt="Babar Zargar, connect on LinkedIn"></a><img src="https://raw.githubusercontent.com/BabarZargar/BabarZargar/output/room-right.svg" width="22%" align="top" alt=""><img src="https://raw.githubusercontent.com/BabarZargar/BabarZargar/output/room-bottom.svg" width="100%" align="top" alt=""></p>
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=FFFFFF&center=true&vCenter=true&width=650&lines=Teaching+machines+to+understand+Kashmiri+%F0%9F%8E%99%EF%B8%8F;Research+Assistant+%40+Gaash+Lab;Bears.+Beets.+Low-Resource+Languages." />
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/babarzargar95)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/babar-zargar)
 [![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/BabarZargar)
 [![CS50P](https://img.shields.io/badge/Harvard-CS50P%20Certified-A51C30?style=for-the-badge&logoColor=white)](https://cs50.harvard.edu/certificates/9131cc52-4ee6-4c97-b7d3-ed8f8ccb7a89)
 
