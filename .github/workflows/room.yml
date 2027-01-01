@@ -1,0 +1,49 @@
+name: Update README room
+
+on:
+  schedule:
+    - cron: "7,37 * * * *" # every 30 minutes
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/room.py", ".github/workflows/room.yml"]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: room
+  cancel-in-progress: true
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Draw the room
+        run: python3 scripts/room.py
+
+      # A single commit on a separate branch, so main keeps a clean history.
+      - name: Publish to the output branch
+        if: hashFiles('dist/room-top.svg') != ''
+        working-directory: dist
+        run: |
+          git init -q -b output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -qm "Update room"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" output
+
+      # GitHub pauses schedules in repos that go 60 days without activity.
+      - name: Keep the schedule on
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/room.yml/enable"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

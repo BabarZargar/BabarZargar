@@ -1,6 +1,7 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=0,2,2,5,30&height=200&section=header&text=Babar%20Haneef%20Zargar&fontSize=50&fontColor=fff&animation=fadeIn&fontAlignY=38&desc=B.Tech%20IT%20@%20NIT%20Srinagar%20|%20Research%20Assistant%20@%20Gaash%20Lab%20|%20Aspiring%20ML%20Engineer&descAlignY=55&descAlign=50" />
+<!-- Keep the room on one line: a space or line break shows up as a gap between tiles. -->
+<p align="center"><img src="https://raw.githubusercontent.com/BabarZargar/BabarZargar/output/room-top.svg" width="100%" align="top" alt="Babar's office: live Srinagar weather in the window, latest commits on the monitor"><img src="https://raw.githubusercontent.com/BabarZargar/BabarZargar/output/room-left.svg" width="25%" align="top" alt=""><a href="https://linkedin.com/in/babarzargar95"><img src="https://raw.githubusercontent.com/BabarZargar/BabarZargar/output/room-nameplate.svg" width="30%" align="top" alt="Babar Haneef Zargar, connect on LinkedIn"></a><img src="https://raw.githubusercontent.com/BabarZargar/BabarZargar/output/room-right.svg" width="45%" align="top" alt=""><img src="https://raw.githubusercontent.com/BabarZargar/BabarZargar/output/room-bottom.svg" width="100%" align="top" alt=""></p>
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=FFFFFF&center=true&vCenter=true&width=650&lines=Teaching+machines+to+understand+Kashmiri+%F0%9F%8E%99%EF%B8%8F;Research+Assistant+%40+Gaash+Lab;Bears.+Beets.+Low-Resource+Languages." />
 
